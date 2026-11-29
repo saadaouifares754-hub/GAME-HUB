@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAME HUB | Admin Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
+
+    <style>
+        .manager {
+            margin-top: 35px;
+            padding: 25px;
+            background: #151525;
+            border-radius: 15px;
+        }
+
+        .manager input, .manager select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #444;
+            border-radius: 8px;
+            background: #090914;
+            color: white;
+        }
+
+        .manager button {
+            padding: 11px 18px;
+            margin: 6px 4px 6px 0;
+            border: 0;
+            border-radius: 7px;
+            background: #792cff;
+            color: white;
+            cursor: pointer;
+        }
+
+        .game-item {
+            padding: 15px;
+            margin-top: 12px;
+            background: #202035;
+            border-radius: 9px;
+        }
+
+        .game-item button.delete {
+            background: #c0392b;
+        }
+
+        .manager button.cancel {
+            background: #555;
+        }
+
+        #status {
+            margin-top: 12px;
+            color: #b77aff;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>GAME<span>HUB</span></h1>
+    <p>ADMIN DASHBOARD</p>
+</header>
+
+<main>
+    <h2>Overview</h2>
+    <p class="subtitle">Track your website performance</p>
+
+    <section class="stats">
+        <div class="card">
+            <p>Total Visitors</p>
+            <h3 id="visitors">0</h3>
+        </div>
+
+        <div class="card">
+            <p>Shortlink Clicks</p>
+            <h3 id="clicks">0</h3>
+        </div>
+
+        <div class="card">
+            <p>Ad Impressions</p>
+            <h3 id="impressions">0</h3>
+        </div>
+
+        <div class="card">
+            <p>Shortlink Earnings</p>
+            <h3 id="shortlinkEarnings">$0.00</h3>
+        </div>
+
+        <div class="card">
+            <p>Ad Earnings</p>
+            <h3 id="adEarnings">$0.00</h3>
+        </div>
+
+        <div class="card total">
+            <p>Total Earnings</p>
+            <h3 id="totalEarnings">$0.00</h3>
+        </div>
+    </section>
+
+    <section class="manager">
+        <h2>Game Management</h2>
+        <p>Add or manage games in GAME HUB</p>
+
+        <form id="gameForm">
+            <input id="gameId" placeholder="Game ID (example: gta6)" required>
+            <input id="gameName" placeholder="Game Name" required>
+            <input id="gameImage" placeholder="Image path (example: images/gta6.jpg)" required>
+
+            <select id="gameCategory" required>
+                <option value="action">Action</option>
+                <option value="racing">Racing</option>
+                <option value="horror">Horror</option>
+            </select>
+
+            <input id="gameLink" type="url" placeholder="Game destination link (https://...)">
+
+            <button id="submitButton" type="submit">ADD GAME</button>
+            <button id="cancelButton" class="cancel" type="button" hidden>
+                CANCEL EDIT
+            </button>
+        </form>
+
+        <p id="status" role="status"></p>
+
+        <h2>Existing Games</h2>
+        <div id="gamesList">Loading games...</div>
+    </section>
+
+    <footer>
+        GAME HUB © 2026 — Admin Panel
+    </footer>
+</main>
+
+<script>
+let editingGameId = null;
+
+const form = document.getElementById("gameForm");
+const statusElement = document.getElementById("status");
+const submitButton = document.getElementById("submitButton");
+const cancelButton = document.getElementById("cancelButton");
+
+async function loadStats() {
+    try {
+        const response = await fetch("/api/stats");
+        if (!response.ok) throw new Error("Stats unavailable");
+
+        const stats = await response.json();
+
+        document.getElementById("visitors").textContent = stats.visitors;
+        document.getElementById("clicks").textContent = stats.clicks;
+        document.getElementById("impressions").textContent = stats.impressions;
+
+        const shortlink = Number(stats.shortlinkEarnings) || 0;
+        const ads = Number(stats.adEarnings) || 0;
+
+        document.getElementById("shortlinkEarnings").textContent =
+            "$" + shortlink.toFixed(2);
+
+        document.getElementById("adEarnings").textContent =
+            "$" + ads.toFixed(2);
+
+        document.getElementById("totalEarnings").textContent =
+            "$" + (shortlink + ads).toFixed(2);
+
+    } catch (error) {
+        console.error("Could not load statistics:", error);
+    }
+}
+
+async function loadGames() {
+    const list = document.getElementById("gamesList");
+    list.textContent = "Loading games...";
+
+    try {
+        const response = await fetch("/api/games");
+        if (!response.ok) throw new Error("Could not load games");
+
+        const games = await response.json();
+        list.replaceChildren();
+
+        games.forEach(game => {
+            const item = document.createElement("div");
+            item.className = "game-item";
+
+            const name = document.createElement("strong");
+            name.textContent = game.name;
+
+            const category = document.createElement("p");
+            category.textContent = "Category: " + game.category;
+
+            const edit = document.createElement("button");
+            edit.textContent = "EDIT";
+            edit.addEventListener("click", () => editGame(game));
+
+            const remove = document.createElement("button");
+            remove.textContent = "DELETE";
+            remove.className = "delete";
+            remove.addEventListener("click", () => deleteGame(game.id));
+
+            item.append(name, category, edit, remove);
+            list.appendChild(item);
+        });
+
+        if (games.length === 0) {
+            list.textContent = "No games found.";
+        }
+
+    } catch (error) {
+        list.textContent = "Could not load games.";
+    }
+}
+
+function editGame(game) {
+    editingGameId = game.id;
+
+    document.getElementById("gameId").value = game.id;
+    document.getElementById("gameId").disabled = true;
+    document.getElementById("gameName").value = game.name;
+    document.getElementById("gameImage").value = game.image;
+    document.getElementById("gameCategory").value = game.category;
+    document.getElementById("gameLink").value = game.link || "";
+
+    submitButton.textContent = "SAVE CHANGES";
+    cancelButton.hidden = false;
+
+    statusElement.textContent = "Editing: " + game.name;
+
+    form.scrollIntoView({ behavior: "smooth" });
+}
+
+function resetForm() {
+    form.reset();
+
+    document.getElementById("gameId").disabled = false;
+
+    editingGameId = null;
+    submitButton.textContent = "ADD GAME";
+    cancelButton.hidden = true;
+}
+
+cancelButton.addEventListener("click", () => {
+    resetForm();
+    statusElement.textContent = "Editing cancelled.";
+});
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const game = {
+        id: document.getElementById("gameId").value.trim(),
+        name: document.getElementById("gameName").value.trim(),
+        image: document.getElementById("gameImage").value.trim(),
+        category: document.getElementById("gameCategory").value,
+        link: document.getElementById("gameLink").value.trim()
+    };
+
+    const isEditing = editingGameId !== null;
+
+    try {
+        const response = await fetch(
+            isEditing
+                ? "/api/games/" + encodeURIComponent(editingGameId)
+                : "/api/games",
+            {
+                method: isEditing ? "PUT" : "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(game)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Operation failed");
+        }
+
+        statusElement.textContent = isEditing
+            ? "Game updated successfully!"
+            : "Game added successfully!";
+
+        resetForm();
+        await loadGames();
+
+    } catch (error) {
+        statusElement.textContent = error.message;
+    }
+});
+
+async function deleteGame(id) {
+    const confirmed = confirm(
+        "Are you sure you want to delete this game?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch(
+            "/api/games/" + encodeURIComponent(id),
+            { method: "DELETE" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not delete game");
+        }
+
+        if (editingGameId === id) {
+            resetForm();
+        }
+
+        statusElement.textContent = "Game deleted successfully!";
+        await loadGames();
+
+    } catch (error) {
+        statusElement.textContent = error.message;
+    }
+}
+
+loadStats();
+loadGames();
+setInterval(loadStats, 5000);
+</script>
+
+</body>
+</html>

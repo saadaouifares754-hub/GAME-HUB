@@ -1,0 +1,121 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080b16;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 25px 7%;
+    background: #111827;
+    border-bottom: 1px solid #7928ca;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    font-size: 27px;
+    font-weight: 900;
+}
+
+header h1 span {
+    color: #a855f7;
+}
+
+header p {
+    color: #a855f7;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+main {
+    padding: 45px 7%;
+}
+
+main h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #9ca3af;
+    margin-bottom: 30px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: #111827;
+    padding: 25px;
+    border: 1px solid #263047;
+    border-radius: 15px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #a855f7;
+    box-shadow: 0 5px 25px #7928ca30;
+}
+
+.card p {
+    color: #9ca3af;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.card h3 {
+    font-size: 30px;
+    color: #a855f7;
+}
+
+.card.total {
+    background: linear-gradient(135deg, #35105c, #111827);
+    border-color: #a855f7;
+}
+
+.card.total h3 {
+    color: #ec4899;
+}
+
+footer {
+    text-align: center;
+    color: #6b7280;
+    padding: 40px 10px;
+}
+
+@media (max-width: 800px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    header {
+        padding: 20px;
+    }
+
+    header p {
+        font-size: 10px;
+    }
+
+    main {
+        padding: 30px 20px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}

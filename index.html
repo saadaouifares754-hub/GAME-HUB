@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover games with GAME HUB.">
+    <title>GAME HUB | Gaming Store</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+    <h1 class="logo">GAME <span>HUB</span></h1>
+
+    <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#games">Games</a>
+        <a href="#about">About</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <span class="tag">WELCOME TO GAME HUB</span>
+    <h2>YOUR NEXT GAMING ADVENTURE STARTS HERE</h2>
+    <p>Discover games and explore our growing game library.</p>
+    <a href="#games" class="main-btn">EXPLORE GAMES</a>
+</section>
+
+<main>
+    <section class="games" id="games">
+        <h2>OUR GAME COLLECTION</h2>
+        <p>Find your next favorite game.</p>
+
+        <input
+            type="search"
+            id="gameSearch"
+            placeholder="Search for a game..."
+            autocomplete="off"
+        >
+
+        <div class="category-filters">
+            <button class="category-btn active" data-category="all">All Games</button>
+            <button class="category-btn" data-category="action">Action</button>
+            <button class="category-btn" data-category="racing">Racing</button>
+            <button class="category-btn" data-category="horror">Horror</button>
+        </div>
+
+        <div class="game-grid" id="gameGrid">
+            <p>Loading games...</p>
+        </div>
+    </section>
+
+    <section class="coming-soon">
+        <h2>MORE GAMES COMING SOON!</h2>
+        <p>We're constantly expanding our game library. Stay tuned for more exciting games!</p>
+    </section>
+</main>
+
+<footer id="about">
+    GAME HUB © 2026 - All Rights Reserved
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const gameGrid = document.getElementById("gameGrid");
+    const searchInput = document.getElementById("gameSearch");
+    const categoryButtons = document.querySelectorAll(".category-btn");
+
+    let games = [];
+    let activeCategory = "all";
+
+    // Load games from the server
+    async function loadGames() {
+        try {
+            const response = await fetch("/api/games");
+
+            if (!response.ok) {
+                throw new Error("Could not load games");
+            }
+
+            games = await response.json();
+            displayGames();
+
+        } catch (error) {
+            console.error(error);
+            gameGrid.textContent = "Could not load games. Please try again.";
+        }
+    }
+
+    // Display game cards
+    function displayGames() {
+        const searchText = searchInput.value.trim().toLowerCase();
+
+        const filteredGames = games.filter(game => {
+            const matchesName = game.name.toLowerCase().includes(searchText);
+            const matchesCategory =
+                activeCategory === "all" ||
+                game.category === activeCategory;
+
+            return matchesName && matchesCategory;
+        });
+
+        gameGrid.replaceChildren();
+
+        if (filteredGames.length === 0) {
+            gameGrid.textContent = "No games found.";
+            return;
+        }
+
+        filteredGames.forEach(game => {
+            const card = document.createElement("article");
+            card.className = "game-card";
+            card.dataset.category = game.category;
+
+            const image = document.createElement("img");
+            image.src = game.image;
+            image.alt = game.name;
+            image.loading = "lazy";
+
+            const title = document.createElement("h3");
+            title.textContent = game.name;
+
+            const description = document.createElement("p");
+            description.textContent = "Discover the game and available offers.";
+
+            const link = document.createElement("a");
+            link.className = "game-link";
+            link.textContent = "VIEW DETAILS";
+            link.href = "/redirect.html?game=" + encodeURIComponent(game.id);
+            link.dataset.game = game.id;
+
+            card.append(image, title, description, link);
+            gameGrid.appendChild(card);
+        });
+    }
+
+    // Search games
+    searchInput.addEventListener("input", displayGames);
+
+    // Filter by category
+    categoryButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            activeCategory = button.dataset.category;
+
+            categoryButtons.forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            button.classList.add("active");
+            displayGames();
+        });
+    });
+
+    // Track game clicks
+    gameGrid.addEventListener("click", async event => {
+        const link = event.target.closest(".game-link");
+
+        if (!link) return;
+
+        event.preventDefault();
+
+        const destination = link.href;
+
+        try {
+            await fetch("/api/click", {
+                method: "POST"
+            });
+        } catch (error) {
+            console.error("Click tracking error:", error);
+        }
+
+        window.location.href = destination;
+    });
+
+    // Track page visit
+    fetch("/api/visit", {
+        method: "POST"
+    }).catch(error => {
+        console.error("Visit tracking error:", error);
+    });
+
+    loadGames();
+});
+</script>
+
+</body>
+</html>

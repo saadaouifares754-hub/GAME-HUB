@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAME HUB | Continue</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #090914;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 35px 25px;
+            background: #151525;
+            border: 1px solid #343052;
+            border-radius: 18px;
+            box-shadow: 0 0 35px #7b2cff22;
+        }
+
+        h1 { color: #b77aff; margin-bottom: 12px; }
+
+        p { color: #c5c5d5; line-height: 1.7; }
+
+        .game-name {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 25px 0;
+        }
+
+        .continue-btn {
+            display: inline-block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #792cff, #e044b5);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .note {
+            font-size: 12px;
+            margin-top: 20px;
+            color: #88889c;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <h1>GAME HUB</h1>
+        <p>Your selected game is ready.</p>
+
+        <div class="game-name" id="gameName">
+            Loading game...
+        </div>
+
+        <p id="message">Please wait...</p>
+
+        <a class="continue-btn" id="continueButton" href="#" hidden>
+            CONTINUE
+        </a>
+
+        <div class="note">
+            GAME HUB is an independent gaming website.
+        </div>
+    </main>
+
+    <script>
+        async function loadGame() {
+            const params = new URLSearchParams(window.location.search);
+            const gameId = params.get("game");
+
+            const nameElement = document.getElementById("gameName");
+            const messageElement = document.getElementById("message");
+            const button = document.getElementById("continueButton");
+
+            if (!gameId) {
+                nameElement.textContent = "Game not found";
+                messageElement.textContent = "No game was selected.";
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/games");
+
+                if (!response.ok) {
+                    throw new Error("Could not load games");
+                }
+
+                const games = await response.json();
+
+                const selectedGame = games.find(game => game.id === gameId);
+
+                if (!selectedGame) {
+                    nameElement.textContent = "Game not found";
+                    messageElement.textContent = "This game does not exist.";
+                    return;
+                }
+
+                nameElement.textContent = selectedGame.name;
+
+                if (!selectedGame.link) {
+                    messageElement.textContent =
+                        "The destination link has not been added yet.";
+                    return;
+                }
+
+                let destination;
+
+                try {
+                    destination = new URL(selectedGame.link);
+
+                    if (!["https:", "http:"].includes(destination.protocol)) {
+                        throw new Error("Invalid link");
+                    }
+                } catch {
+                    messageElement.textContent =
+                        "The destination link is invalid.";
+                    return;
+                }
+
+                messageElement.textContent =
+                    "Your destination is ready.";
+
+                button.href = destination.href;
+                button.hidden = false;
+
+            } catch (error) {
+                console.error(error);
+                nameElement.textContent = "Something went wrong";
+                messageElement.textContent =
+                    "Could not load the game. Please try again.";
+            }
+        }
+
+        loadGame();
+    </script>
+</body>
+</html>
