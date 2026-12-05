@@ -8,6 +8,10 @@
     <title>GAME HUB | Gaming Store</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8668899687564447"
+        crossorigin="anonymous"></script>
 </head>
 
 <body>
@@ -81,7 +85,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let games = [];
     let activeCategory = "all";
 
-    // Load games from the server
     async function loadGames() {
         try {
             const response = await fetch("/api/games");
@@ -99,7 +102,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Display game cards
     function displayGames() {
         const searchText = searchInput.value.trim().toLowerCase();
 
@@ -147,10 +149,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Search games
     searchInput.addEventListener("input", displayGames);
 
-    // Filter by category
     categoryButtons.forEach(button => {
         button.addEventListener("click", () => {
             activeCategory = button.dataset.category;
@@ -164,7 +164,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Track game clicks
     gameGrid.addEventListener("click", async event => {
         const link = event.target.closest(".game-link");
 
@@ -185,7 +184,6 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = destination;
     });
 
-    // Track page visits
     fetch("/api/visit", {
         method: "POST"
     }).catch(error => {
