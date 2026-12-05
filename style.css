@@ -424,7 +424,44 @@ footer {
         padding: 10px 14px;
         font-size: 13px;
     }
+/* Advertisement Placeholder */
 
+.ad-placeholder {
+    width: 86%;
+    max-width: 900px;
+    min-height: 120px;
+    margin: 35px auto 55px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+
+    background: #111827;
+    border: 1px dashed #8b5cf6;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.ad-placeholder span {
+    color: #a78bfa;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.ad-placeholder p {
+    color: #9ca3af;
+    font-size: 15px;
+}
+
+@media (max-width: 600px) {
+    .ad-placeholder {
+        width: 90%;
+        padding: 20px 12px;
+    }
+}
     .ad-placeholder {
         width: 90%;
     }
