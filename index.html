@@ -30,6 +30,7 @@
 </section>
 
 <main>
+
     <section class="games" id="games">
         <h2>OUR GAME COLLECTION</h2>
         <p>Find your next favorite game.</p>
@@ -57,6 +58,13 @@
         <h2>MORE GAMES COMING SOON!</h2>
         <p>We're constantly expanding our game library. Stay tuned for more exciting games!</p>
     </section>
+
+    <!-- Advertisement Space -->
+    <section class="ad-placeholder">
+        <span>ADVERTISEMENT</span>
+        <p>Ad space — Coming Soon</p>
+    </section>
+
 </main>
 
 <footer id="about">
@@ -73,7 +81,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let games = [];
     let activeCategory = "all";
 
-    // Load games from the server
     async function loadGames() {
         try {
             const response = await fetch("/api/games");
@@ -91,12 +98,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Display game cards
     function displayGames() {
         const searchText = searchInput.value.trim().toLowerCase();
 
         const filteredGames = games.filter(game => {
             const matchesName = game.name.toLowerCase().includes(searchText);
+
             const matchesCategory =
                 activeCategory === "all" ||
                 game.category === activeCategory;
@@ -138,10 +145,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Search games
     searchInput.addEventListener("input", displayGames);
 
-    // Filter by category
     categoryButtons.forEach(button => {
         button.addEventListener("click", () => {
             activeCategory = button.dataset.category;
@@ -155,7 +160,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Track game clicks
     gameGrid.addEventListener("click", async event => {
         const link = event.target.closest(".game-link");
 
@@ -176,7 +180,6 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = destination;
     });
 
-    // Track page visit
     fetch("/api/visit", {
         method: "POST"
     }).catch(error => {
